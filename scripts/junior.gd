@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-const SPEED = 4.5
+const SPEED = 1.8
 const JUMP_VELOCITY = 4.5
 
 var vecteur_tactile := Vector2.ZERO
@@ -23,8 +23,8 @@ func _ready() -> void:
 	add_child(anim_player)  # sa racine est ce noeud (Junior)
 
 	var biblio := AnimationLibrary.new()
-	_charger_anim(biblio, "idle", "res://personnages/Junior_Happy_Idle.fbx", skel)
-	_charger_anim(biblio, "walk", "res://personnages/Junior_Walking.fbx", skel)
+	_charger_anim(biblio, "idle", "res://personnages/Junior_Idle.fbx", skel)
+	_charger_anim(biblio, "walk", "res://personnages/Junior_Walking_2.fbx", skel)
 	anim_player.add_animation_library("", biblio)
 	print("Animations chargées : ", anim_player.get_animation_list())
 
