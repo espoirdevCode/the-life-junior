@@ -43,14 +43,12 @@ func _charger_anim(biblio: AnimationLibrary, nom: String, chemin_fbx: String, sk
 		return
 	var ap: AnimationPlayer = lecteurs[0]
 
-	# Garde l'animation qui a le plus de pistes (évite les "Take 001" vides)
+	# Mixamo range le vrai mouvement dans "mixamo_com" ; "Take 001" est la pose figée en T
 	var source: Animation = null
-	for a_name in ap.get_animation_list():
-		if a_name == "RESET":
-			continue
-		var candidate := ap.get_animation(a_name)
-		if source == null or candidate.get_track_count() > source.get_track_count():
-			source = candidate
+	if ap.has_animation("mixamo_com"):
+		source = ap.get_animation("mixamo_com")
+	else:
+		push_error("Pas d'animation mixamo_com dans " + chemin_fbx)
 
 	if source:
 		var anim: Animation = source.duplicate()
@@ -69,8 +67,21 @@ func _charger_anim(biblio: AnimationLibrary, nom: String, chemin_fbx: String, sk
 			elif total == 1:
 				print("Os non trouvé : ", os_nom, " | 1er os du modèle : ", skel.get_bone_name(0))
 		print(nom, " : ", trouves, "/", total, " pistes reliées au squelette")
+		_marcher_sur_place(anim)
 		biblio.add_animation(nom, anim)
 	inst.free()
+
+# Bloque le déplacement horizontal des hanches (le script déplace déjà Junior)
+func _marcher_sur_place(anim: Animation) -> void:
+	for i in range(anim.get_track_count()):
+		if anim.track_get_type(i) != Animation.TYPE_POSITION_3D:
+			continue
+		if not String(anim.track_get_path(i)).ends_with("Hips"):
+			continue
+		var depart: Vector3 = anim.track_get_key_value(i, 0)
+		for k in range(anim.track_get_key_count(i)):
+			var pos: Vector3 = anim.track_get_key_value(i, k)
+			anim.track_set_key_value(i, k, Vector3(depart.x, pos.y, depart.z))
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
