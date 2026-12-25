@@ -1,0 +1,14 @@
+﻿# Cache interne de Godot (très lourd et régénéré automatiquement)
+.godot/
+
+
+# Exports et builds
+*.apk
+*.aab
+*.exe
+*.zip
+
+
+# Fichiers temporaires système
+.DS_Store
+Thumbs.db
